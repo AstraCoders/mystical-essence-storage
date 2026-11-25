@@ -1,0 +1,9 @@
+{
+  "block.mysticalessencestorage.compacting_essence_storage": "Armazenamento Compactador",
+  "gui.mysticalessencestorage.balance": "Equivalente em Inferium: %s / %s",
+  "gui.mysticalessencestorage.tier": "%s: %s",
+  "gui.mysticalessencestorage.hidden": "%s: oculto",
+  "gui.mysticalessencestorage.mode.all": "Todos os tiers",
+  "gui.mysticalessencestorage.mode.highest": "Maior tier disponível",
+  "gui.mysticalessencestorage.mode.inferium": "Somente Inferium"
+}
