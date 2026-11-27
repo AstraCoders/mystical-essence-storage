@@ -41,21 +41,21 @@ public class EssenceStorageRenderer implements BlockEntityRenderer<EssenceStorag
         Direction facing = entity.getBlockState().getValue(EssenceStorageBlock.FACING);
         int faceLight = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().relative(facing));
         pose.pushPose();
-        pose.translate(0.5, 0.5, 0.5);
+        pose.translate(0.5, 0.5, 0.5f);
         pose.mulPose(Axis.YN.rotationDegrees(facing.toYRot()));
-        pose.translate(0, 0, 0.515);
+        pose.translate(0, 0, 0.45f );
         pose.pushPose();
-        pose.translate(0, 0.11, 0);
-        pose.scale(0.68f, 0.68f, 0.68f);
+        pose.translate(0, 0.05, 0);
+        pose.scale(0.5f, 0.5f, 0.5f);
         items.renderStatic(getStack(tier), ItemDisplayContext.FIXED, faceLight, overlay,
             pose, buffers, entity.getLevel(), 0);
         pose.popPose();
 
         String count = EssenceStorageScreen.formatCount(entity.stored() / tier.getMultiplier());
         pose.translate(0, -0.19, 0);
-        pose.scale(0.013f, -0.013f, -0.013f);
+        pose.scale(0.013f, -0.013f, 0.013f);
         font.drawInBatch(count, -font.width(count) / 2.0f, 0, 0xffeeeeee, false,
-            pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, faceLight);
+        pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, faceLight);
         pose.popPose();
     }
 
