@@ -1,5 +1,6 @@
 package com.lucasmellof.mes;
 
+import com.lucasmellof.mes.network.ModNetwork;
 import com.lucasmellof.mes.registry.ModRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -19,6 +20,7 @@ public class MysticalEssenceStorage {
         context.registerConfig(ModConfig.Type.SERVER, MysticalEssenceConfig.SERVER_CONFIG);
         IEventBus modEventBus = context.getModEventBus();
         ModRegistry.init(modEventBus);
+        ModNetwork.init();
     }
 
     public static ResourceLocation of(String path) {

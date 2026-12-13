@@ -12,8 +12,7 @@
               "function": "minecraft:copy_nbt",
               "source": "block_entity",
               "ops": [
-                { "source": "Essence", "target": "BlockEntityTag.Essence", "op": "replace" },
-                { "source": "Mode", "target": "BlockEntityTag.Mode", "op": "replace" }
+                { "source": "Essence", "target": "BlockEntityTag.Essence", "op": "replace" }
               ]
             }
           ]

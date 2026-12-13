@@ -1,7 +1,6 @@
 package com.lucasmellof.mes.block;
 
 import com.lucasmellof.mes.menu.EssenceStorageMenu;
-import com.lucasmellof.mes.storage.EssenceStorageMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,7 +78,7 @@ public class EssenceStorageBlock extends BaseEntityBlock {
         if (!level.isClientSide
                 && player.isCreative()
                 && level.getBlockEntity(pos) instanceof EssenceStorageBlockEntity entity
-                && (entity.stored() != 0 || entity.mode() != EssenceStorageMode.ALL)) {
+                && entity.stored() != 0) {
             ItemStack stack = new ItemStack(this);
             BlockItem.setBlockEntityData(stack, entity.getType(), entity.saveWithoutMetadata());
             ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);

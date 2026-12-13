@@ -1,12 +1,13 @@
 package com.lucasmellof.mes.block;
 
 import com.lucasmellof.mes.MysticalEssenceConfig;
-import com.lucasmellof.mes.storage.EssenceStorageMode;
 import com.lucasmellof.mes.storage.EssenceTier;
 import com.lucasmellof.mes.MysticalEssenceStorage;
 import com.lucasmellof.mes.registry.ModRegistry;
 import com.lucasmellof.mes.storage.EssenceItemHandler;
 import com.lucasmellof.mes.storage.EssenceStorage;
+import com.lucasmellof.mes.storage.EssenceTierManager;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -28,36 +29,15 @@ public final class EssenceStorageBlockEntity extends BlockEntity {
     private final EssenceStorage storage = new EssenceStorage(MysticalEssenceConfig.CAPACITY::get);
     private final EssenceItemHandler items = new EssenceItemHandler(this);
     private LazyOptional<IItemHandler> capability = LazyOptional.of(() -> items);
-    private EssenceStorageMode mode = EssenceStorageMode.ALL;
 
     public EssenceStorageBlockEntity(BlockPos pos, BlockState state) {
         super(ModRegistry.STORAGE_ENTITY.get(), pos, state);
     }
 
-    public static boolean exposes(EssenceTier tier, long stored, EssenceStorageMode mode) {
-        if (tier.getStack().isEmpty()) {
-            return false;
-        }
-        return switch (mode) {
-            case ALL -> true;
-            case INFERIUM -> tier == EssenceTier.INFERIUM;
-            case HIGHEST -> {
-                boolean highest = true;
-                for (int i = tier.ordinal() + 1; i < EssenceTier.TIERS.length; i++) {
-                    EssenceTier higher = EssenceTier.TIERS[i];
-                    if (stored >= higher.getMultiplier() && !higher.getStack().isEmpty()) {
-                        highest = false;
-                        break;
-                    }
-                }
-                yield highest;
-            }
-        };
-    }
-
     public static @Nullable EssenceTier displayTier(long balance) {
-        for (int i = EssenceTier.TIERS.length - 1; i >= 0; i--) {
-            EssenceTier tier = EssenceTier.TIERS[i];
+        List<EssenceTier> tiers = EssenceTierManager.tiers();
+        for (int i = tiers.size() - 1; i >= 0; i--) {
+            EssenceTier tier = tiers.get(i);
             if (balance >= tier.getMultiplier() && !tier.getStack().isEmpty()) {
                 return tier;
             }
@@ -69,17 +49,8 @@ public final class EssenceStorageBlockEntity extends BlockEntity {
         return storage.stored();
     }
 
-    public EssenceStorageMode mode() {
-        return mode;
-    }
-
     public IItemHandler items() {
         return items;
-    }
-
-    public void cycleMode() {
-        mode = EssenceStorageMode.MODES[(mode.ordinal() + 1) % EssenceStorageMode.MODES.length];
-        setChanged();
     }
 
     public long insert(EssenceTier tier, long amount, boolean simulate) {
@@ -92,7 +63,7 @@ public final class EssenceStorageBlockEntity extends BlockEntity {
     }
 
     public long extract(EssenceTier tier, long amount, boolean simulate) {
-        if (!exposes(tier, stored(), mode)) {
+        if (tier.getStack().isEmpty()) {
             return 0;
         }
         long previous = stored();
@@ -130,14 +101,12 @@ public final class EssenceStorageBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putLong("Essence", stored());
-        tag.putInt("Mode", mode.ordinal());
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
         storage.restore(tag.getLong("Essence"));
-        mode = EssenceStorageMode.fromIndex(tag.getInt("Mode"));
     }
 
     @Override

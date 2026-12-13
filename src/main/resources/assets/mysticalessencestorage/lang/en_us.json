@@ -1,9 +1,5 @@
 {
   "block.mysticalessencestorage.compacting_essence_storage": "Compacting Essence Storage",
   "gui.mysticalessencestorage.balance": "Inferium equivalent: %s / %s",
-  "gui.mysticalessencestorage.tier": "%s: %s",
-  "gui.mysticalessencestorage.hidden": "%s: hidden",
-  "gui.mysticalessencestorage.mode.all": "All tiers",
-  "gui.mysticalessencestorage.mode.highest": "Highest available tier",
-  "gui.mysticalessencestorage.mode.inferium": "Inferium only"
+  "gui.mysticalessencestorage.tier": "%s: %s"
 }

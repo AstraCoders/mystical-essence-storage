@@ -1,7 +1,6 @@
 package com.lucasmellof.mes.menu;
 
-import com.lucasmellof.mes.storage.EssenceStorageMode;
-import com.lucasmellof.mes.storage.EssenceTier;
+import com.lucasmellof.mes.storage.EssenceTierManager;
 import com.lucasmellof.mes.block.EssenceStorageBlockEntity;
 import com.lucasmellof.mes.registry.ModRegistry;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,10 +12,15 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class EssenceStorageMenu extends AbstractContainerMenu {
-    public static final int MODE_BUTTON = EssenceTier.TIERS.length;
-    public static final int QUICK_MOVE_BUTTON_START = MODE_BUTTON + 1;
-    public static final int RIGHT_CLICK_BUTTON_START = QUICK_MOVE_BUTTON_START + EssenceTier.TIERS.length;
-    public static final int CLONE_BUTTON_START = RIGHT_CLICK_BUTTON_START + EssenceTier.TIERS.length;
+    public static final int ACTION_LEFT_CLICK = 0;
+    public static final int ACTION_QUICK_MOVE = 1;
+    public static final int ACTION_RIGHT_CLICK = 2;
+    public static final int ACTION_CLONE = 3;
+
+    /** Button ids are sent as a byte: 6 bits of tier index (max 64 tiers) and 2 bits of action. */
+    public static int encodeButton(int tierIndex, int action) {
+        return (tierIndex << 2) | (action & 3);
+    }
     private final ContainerData data;
     private final EssenceStorageBlockEntity entity;
 
@@ -28,10 +32,10 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
         super(ModRegistry.STORAGE_MENU.get(), id);
         this.entity = entity;
         // Vanilla menu packets transmit each data entry as a signed short.
-        data = entity == null ? new SimpleContainerData(5) : new ContainerData() {
+        data = entity == null ? new SimpleContainerData(4) : new ContainerData() {
             @Override
             public int get(int index) {
-                return index == 4 ? entity.mode().ordinal() : (short) (entity.stored() >>> (index * 16));
+                return (short) (entity.stored() >>> (index * 16));
             }
 
             @Override
@@ -40,18 +44,18 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 5;
+                return 4;
             }
         };
         addDataSlots(data);
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 112 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 131 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 170));
+            addSlot(new Slot(inventory, col, 8 + col * 18, 189));
         }
     }
 
@@ -61,10 +65,6 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
             stored |= (data.get(i) & 0xffffL) << (i * 16);
         }
         return stored;
-    }
-
-    public EssenceStorageMode mode() {
-        return EssenceStorageMode.fromIndex(data.get(4));
     }
 
     @Override
@@ -79,12 +79,13 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
         if (entity == null || !stillValid(player)) {
             return false;
         }
-        if (id == MODE_BUTTON) {
-            entity.cycleMode();
-            return true;
+        int unsigned = id & 0xff;
+        int tier = unsigned >>> 2;
+        int action = unsigned & 3;
+        if (tier >= EssenceTierManager.tiers().size()) {
+            return false;
         }
-        if (id >= QUICK_MOVE_BUTTON_START && id < RIGHT_CLICK_BUTTON_START) {
-            int tier = id - QUICK_MOVE_BUTTON_START;
+        if (action == ACTION_QUICK_MOVE) {
             ItemStack stack = entity.items().extractItem(tier, Integer.MAX_VALUE, true);
             int available = stack.getCount();
             if (stack.isEmpty() || !moveItemStackTo(stack, 0, slots.size(), true)) {
@@ -93,19 +94,18 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
             entity.items().extractItem(tier, available - stack.getCount(), false);
             return true;
         }
-        if (id >= CLONE_BUTTON_START && id < CLONE_BUTTON_START + EssenceTier.TIERS.length) {
+        if (action == ACTION_CLONE) {
             if (!player.getAbilities().instabuild || !getCarried().isEmpty()) {
                 return false;
             }
-            ItemStack stack = entity.items().extractItem(id - CLONE_BUTTON_START, 1, true);
+            ItemStack stack = entity.items().extractItem(tier, 1, true);
             if (stack.isEmpty()) {
                 return false;
             }
             setCarried(stack.copyWithCount(stack.getMaxStackSize()));
             return true;
         }
-        if (id >= RIGHT_CLICK_BUTTON_START && id < CLONE_BUTTON_START) {
-            int tier = id - RIGHT_CLICK_BUTTON_START;
+        if (action == ACTION_RIGHT_CLICK) {
             ItemStack carried = getCarried();
             if (carried.isEmpty()) {
                 int available = entity.items().extractItem(tier, Integer.MAX_VALUE, true).getCount();
@@ -121,13 +121,10 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
             }
             return true;
         }
-        if (id < 0 || id >= EssenceTier.TIERS.length) {
-            return false;
-        }
         ItemStack carried = getCarried();
         ItemStack result = carried.isEmpty()
-            ? entity.items().extractItem(id, Integer.MAX_VALUE, false)
-            : entity.items().insertItem(id, carried, false);
+            ? entity.items().extractItem(tier, Integer.MAX_VALUE, false)
+            : entity.items().insertItem(tier, carried, false);
         setCarried(result);
         return true;
     }
@@ -139,7 +136,7 @@ public final class EssenceStorageMenu extends AbstractContainerMenu {
         }
         Slot slot = slots.get(index);
         ItemStack stack = slot.getItem();
-        for (int i = 0; i < EssenceTier.TIERS.length; i++) {
+        for (int i = 0; i < EssenceTierManager.tiers().size(); i++) {
             if (entity.items().isItemValid(i, stack)) {
                 ItemStack remainder = entity.items().insertItem(i, stack, false);
                 if (remainder.getCount() < stack.getCount()) {

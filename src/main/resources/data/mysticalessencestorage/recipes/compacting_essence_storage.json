@@ -1,10 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": ["SIS", "ICI", "SIS"],
+  "pattern": ["IMI", "ISI", "ICI"],
   "key": {
-    "S": { "item": "minecraft:polished_deepslate" },
-    "I": { "item": "mysticalagriculture:inferium_essence" },
-    "C": { "item": "minecraft:chest" }
+    "S": { "item": "mysticalagriculture:machine_frame" },
+    "M": { "item": "mysticalagriculture:master_infusion_crystal" },
+    "C": { "item": "minecraft:chest" },
+    "I": { "item": "minecraft:iron_ingot" }
   },
   "result": { "item": "mysticalessencestorage:compacting_essence_storage" }
 }
