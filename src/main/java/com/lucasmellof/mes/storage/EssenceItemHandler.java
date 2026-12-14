@@ -5,7 +5,7 @@ import com.lucasmellof.mes.MysticalEssenceStorage;
 import com.lucasmellof.mes.block.EssenceStorageBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /*
  * @author Lucasmellof, Lucas de Mello Freitas created on 24/11/2026
@@ -76,7 +76,7 @@ public class EssenceItemHandler implements IItemHandler {
         ItemStack item = tier == null ? ItemStack.EMPTY : tier.getStack();
         return !item.isEmpty()
                 && !stack.isEmpty()
-                && !stack.hasTag()
+                && stack.getComponentsPatch().isEmpty()
                 && stack.is(item.getItem());
     }
 }

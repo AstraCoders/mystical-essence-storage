@@ -1,12 +1,12 @@
 package com.lucasmellof.mes.storage;
 
 import java.util.Objects;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.util.Lazy;
 
 /*
  * @author Lucasmellof, Lucas de Mello Freitas created on 24/11/2026
@@ -24,7 +24,7 @@ public final class EssenceTier {
     }
 
     private ItemStack resolveItem() {
-        Item item = ForgeRegistries.ITEMS.getValue(itemId);
+        Item item = BuiltInRegistries.ITEM.get(itemId);
         return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 

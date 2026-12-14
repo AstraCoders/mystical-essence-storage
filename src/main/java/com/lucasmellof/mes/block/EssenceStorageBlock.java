@@ -1,15 +1,14 @@
 package com.lucasmellof.mes.block;
 
 import com.lucasmellof.mes.menu.EssenceStorageMenu;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -24,11 +23,17 @@ import net.minecraft.world.phys.BlockHitResult;
  * @author Lucasmellof, Lucas de Mello Freitas created on 24/11/2026
  */
 public class EssenceStorageBlock extends BaseEntityBlock {
+    public static final MapCodec<EssenceStorageBlock> CODEC = simpleCodec(EssenceStorageBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     public EssenceStorageBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -63,8 +68,8 @@ public class EssenceStorageBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(
-            BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof EssenceStorageBlockEntity entity) {
             serverPlayer.openMenu(new SimpleMenuProvider(
@@ -74,17 +79,17 @@ public class EssenceStorageBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide
                 && player.isCreative()
                 && level.getBlockEntity(pos) instanceof EssenceStorageBlockEntity entity
                 && entity.stored() != 0) {
             ItemStack stack = new ItemStack(this);
-            BlockItem.setBlockEntityData(stack, entity.getType(), entity.saveWithoutMetadata());
+            stack.applyComponents(entity.collectComponents());
             ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
             drop.setDefaultPickUpDelay();
             level.addFreshEntity(drop);
         }
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 }

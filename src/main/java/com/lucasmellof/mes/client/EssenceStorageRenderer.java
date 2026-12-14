@@ -99,10 +99,10 @@ public class EssenceStorageRenderer implements BlockEntityRenderer<EssenceStorag
             float y0 = cy + (float) Math.sin(a0) * radius;
             float x1 = cx + (float) Math.cos(a1) * radius;
             float y1 = cy + (float) Math.sin(a1) * radius;
-            consumer.vertex(matrix, cx, cy, z).color(r, g, b, centerAlpha).endVertex();
-            consumer.vertex(matrix, cx, cy, z).color(r, g, b, centerAlpha).endVertex();
-            consumer.vertex(matrix, x0, y0, z).color(r, g, b, 0).endVertex();
-            consumer.vertex(matrix, x1, y1, z).color(r, g, b, 0).endVertex();
+            consumer.addVertex(matrix, cx, cy, z).setColor(r, g, b, centerAlpha);
+            consumer.addVertex(matrix, cx, cy, z).setColor(r, g, b, centerAlpha);
+            consumer.addVertex(matrix, x0, y0, z).setColor(r, g, b, 0);
+            consumer.addVertex(matrix, x1, y1, z).setColor(r, g, b, 0);
         }
     }
 

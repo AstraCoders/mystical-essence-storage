@@ -1,24 +1,21 @@
 package com.lucasmellof.mes.block;
 
 import com.lucasmellof.mes.MysticalEssenceConfig;
-import com.lucasmellof.mes.storage.EssenceTier;
-import com.lucasmellof.mes.MysticalEssenceStorage;
 import com.lucasmellof.mes.registry.ModRegistry;
 import com.lucasmellof.mes.storage.EssenceItemHandler;
 import com.lucasmellof.mes.storage.EssenceStorage;
+import com.lucasmellof.mes.storage.EssenceTier;
 import com.lucasmellof.mes.storage.EssenceTierManager;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,7 +25,6 @@ import org.jetbrains.annotations.Nullable;
 public final class EssenceStorageBlockEntity extends BlockEntity {
     private final EssenceStorage storage = new EssenceStorage(MysticalEssenceConfig.CAPACITY::get);
     private final EssenceItemHandler items = new EssenceItemHandler(this);
-    private LazyOptional<IItemHandler> capability = LazyOptional.of(() -> items);
 
     public EssenceStorageBlockEntity(BlockPos pos, BlockState state) {
         super(ModRegistry.STORAGE_ENTITY.get(), pos, state);
@@ -88,8 +84,8 @@ public final class EssenceStorageBlockEntity extends BlockEntity {
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Override
@@ -98,33 +94,37 @@ public final class EssenceStorageBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putLong("Essence", stored());
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         storage.restore(tag.getLong("Essence"));
     }
 
     @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        return cap == ForgeCapabilities.ITEM_HANDLER && !isRemoved()
-                ? capability.cast()
-                : super.getCapability(cap, side);
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (stored() > 0) {
+            components.set(ModRegistry.ESSENCE_COMPONENT.get(), stored());
+        }
     }
 
     @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        capability.invalidate();
+    protected void applyImplicitComponents(DataComponentInput componentInput) {
+        super.applyImplicitComponents(componentInput);
+        Long value = componentInput.get(ModRegistry.ESSENCE_COMPONENT.get());
+        if (value != null) {
+            storage.restore(value);
+        }
     }
 
     @Override
-    public void reviveCaps() {
-        super.reviveCaps();
-        capability = LazyOptional.of(() -> items);
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("Essence");
     }
 }

@@ -210,7 +210,7 @@ public final class EssenceStorageScreen extends AbstractContainerScreen<EssenceS
             long available = stored / tier.getMultiplier();
             ItemStack carried = menu.getCarried();
             button.active = hasShiftDown() || carried.isEmpty()
-                ? available > 0 : carried.is(item.getItem()) && !carried.hasTag();
+                ? available > 0 : carried.is(item.getItem()) && carried.getComponentsPatch().isEmpty();
             Component label = Component.translatable(KEY + "tier", item.getHoverName(), available);
             button.setMessage(label);
             button.setTooltip(Tooltip.create(label));
@@ -222,7 +222,6 @@ public final class EssenceStorageScreen extends AbstractContainerScreen<EssenceS
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         updateButtons();
-        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
 

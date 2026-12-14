@@ -9,11 +9,9 @@
           "name": "mysticalessencestorage:compacting_essence_storage",
           "functions": [
             {
-              "function": "minecraft:copy_nbt",
+              "function": "minecraft:copy_components",
               "source": "block_entity",
-              "ops": [
-                { "source": "Essence", "target": "BlockEntityTag.Essence", "op": "replace" }
-              ]
+              "include": ["mysticalessencestorage:essence"]
             }
           ]
         }
