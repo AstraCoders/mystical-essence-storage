@@ -40,5 +40,5 @@ ext {
 }
 
 base {
-    archivesName = "${mod_id}-mc${minecraft_version}+${version}"
+    archivesName = "${mod_id}-mc${minecraft_version}"
 }

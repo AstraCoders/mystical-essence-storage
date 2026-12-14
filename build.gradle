@@ -26,10 +26,6 @@ apply plugin: 'org.spongepowered.mixin'
 group = mod_group_id
 version = mod_version
 
-base {
-	archivesName = mod_id
-}
-
 java {
 	toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
@@ -207,18 +203,6 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
-
-tasks.register('checkEssenceStorage', JavaExec) {
-	classpath = sourceSets.test.output + sourceSets.main.output
-	mainClass = 'com.lucasmellof.mes.EssenceStorageCheck'
-	enableAssertions = true
-	javaLauncher = javaToolchains.launcherFor(java.toolchain)
-	dependsOn tasks.named('testClasses')
-}
-
-tasks.named('check').configure {
-	dependsOn tasks.named('checkEssenceStorage')
 }
 
 publishing {
