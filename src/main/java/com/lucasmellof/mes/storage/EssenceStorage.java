@@ -6,7 +6,7 @@ import java.util.function.IntSupplier;
  * @author Lucasmellof, Lucas de Mello Freitas created on 24/11/2026
  */
 public class EssenceStorage {
-    public static final int DEFAULT_CAPACITY = 16_777_216;
+    public static final int DEFAULT_CAPACITY = Integer.MAX_VALUE;
 
     private final IntSupplier capacity;
     private long stored;
