@@ -244,6 +244,7 @@ task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge)
 	mainFile.addJavaVersion("Java ${project.java_version}")
 	mainFile.addGameVersion(minecraft_version)
 	mainFile.addModLoader("Forge")
+	mainFile.addEnvironment("Client", "Server")
 
 	mainFile.addRequirement("mystical-agriculture")
 	mainFile.addRelation("mystical-agradditions", "optionalDependency")
@@ -255,6 +256,7 @@ modrinth {
 	versionNumber = project.minecraft_version + '-' + project.version
 	versionName = "${project.version} for Forge ${project.minecraft_version}"
 	versionType = "release"
+	environment = "client_and_server"
 	uploadFile = jar
 	gameVersions = [ project.minecraft_version ]
 	changelog = provider { rootProject.ext.mod_changelog }
