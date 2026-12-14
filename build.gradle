@@ -11,7 +11,13 @@ buildscript {
 plugins {
 	id 'eclipse'
 	id 'idea'
+	id 'maven-publish'
 	id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+
+	id 'core'
+	id 'net.darkhax.curseforgegradle' version '1.1.28'
+	id 'com.modrinth.minotaur' version '2.10.0'
+	id 'git-changelog'
 }
 
 // Remap mixin reference maps from runtime dependencies in development runs.
@@ -213,4 +219,53 @@ tasks.register('checkEssenceStorage', JavaExec) {
 
 tasks.named('check').configure {
 	dependsOn tasks.named('checkEssenceStorage')
+}
+
+publishing {
+	publications {
+		register('mavenJava', MavenPublication) {
+			from components.java
+		}
+	}
+	repositories {
+		maven {
+			url "file://${project.projectDir}/repo"
+		}
+	}
+}
+
+task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+	dependsOn(tasks.jar, 'reobfJar')
+	apiToken = secrets.curseforgeKey
+	def mainFile = upload(curseforge_project_id, jar)
+	mainFile.releaseType = "release"
+	mainFile.changelogType = "text"
+	mainFile.changelog = rootProject.ext.mod_changelog
+	mainFile.addJavaVersion("Java ${project.java_version}")
+	mainFile.addGameVersion(minecraft_version)
+	mainFile.addModLoader("Forge")
+
+	mainFile.addRequirement("mystical-agriculture")
+	mainFile.addRelation("mystical-agradditions", "optionalDependency")
+}
+
+modrinth {
+	token = secrets.modrinthKey
+	projectId = "${modrinth_project_id}"
+	versionNumber = project.minecraft_version + '-' + project.version
+	versionName = "${project.version} for Forge ${project.minecraft_version}"
+	versionType = "release"
+	uploadFile = jar
+	gameVersions = [ project.minecraft_version ]
+	changelog = provider { rootProject.ext.mod_changelog }
+	loaders = ["forge"]
+
+	dependencies {
+		required.project "mystical-agriculture"
+		optional.project "mystical-agradditions"
+	}
+}
+
+tasks.named('modrinth').configure {
+	dependsOn('reobfJar')
 }

@@ -19,3 +19,6 @@ hs_err_pid*
 
 # Common working directory
 run
+secrets.properties
+**/build/
+run-data/
