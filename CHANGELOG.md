@@ -1,3 +1,3 @@
 ## Changelog
 
-- Init
+- add environment configuration for client and server support
